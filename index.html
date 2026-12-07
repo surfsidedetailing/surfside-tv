@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="refresh" content="900">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Surfside Technician Leaderboard</title>
+<meta name="claude:search" content="A full-screen weekly bonus race for an office TV, styled as a glowing holographic heads-up display. Three technicians are scored the same way on on-time starts, ratings and reviews, and efficiency, racing to a 90% weekly score that unlocks a $50 bonus.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a sci-fi command display: confident, glowing, competitive
+   IDEA: a holographic heads-up display projected in the shop office
+   PICTURE: a podium of three rotating rating gauges, leader in gold
+   COLOUR and TYPE: near-black, Surfside cyan glow, gold for first; Orbitron titles, Rajdhani names, Share Tech Mono readouts
+   LAYOUT: one 16:9 screen, header, podium left, standings right, ticker foot */
+html,body{margin:0;background:#02060c;height:100%}
+*{box-sizing:border-box;min-width:0}
+.hud-title,.hud-clock,.hud-rank,.hud-crown{font-family:"Orbitron",var(--hud-font)}
+
+.hud{--c:#3fe0ff;--c2:#359ce7;--c-dim:rgba(63,224,255,.35);--c-faint:rgba(63,224,255,.08);--gold:#ffc857;--txt:#e8fbff;--muted:#7fa9b8;--hud-font:"Rajdhani","Orbitron","Eurostile","Bank Gothic","Agency FB","Barlow Condensed","Arial Narrow",sans-serif;--hud-mono:"Share Tech Mono","SF Mono",Menlo,Consolas,"Courier New",monospace;
+  position:relative;overflow:hidden;box-sizing:border-box;min-height:100vh;color:var(--txt);font-family:var(--hud-font);padding:clamp(12px,2vh,32px) clamp(14px,2vw,40px);display:flex;flex-direction:column;gap:clamp(10px,1.8vh,26px);
+  background:radial-gradient(ellipse at 50% 35%,rgba(53,156,231,.18),transparent 60%),radial-gradient(ellipse at 50% 120%,rgba(63,224,255,.12),transparent 55%),repeating-linear-gradient(0deg,rgba(63,224,255,.05) 0 1px,transparent 1px 48px),repeating-linear-gradient(90deg,rgba(63,224,255,.05) 0 1px,transparent 1px 48px),#02060c}
+.hud::before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 2px,transparent 2px 4px);z-index:3}
+.hud::after{content:"";position:absolute;left:0;right:0;height:18vh;top:-20vh;pointer-events:none;background:linear-gradient(180deg,transparent,rgba(63,224,255,.07) 70%,rgba(63,224,255,.22) 100%);border-bottom:1px solid rgba(63,224,255,.35);z-index:2}
+@media (prefers-reduced-motion:no-preference){
+  .hud::after{animation:hudscan 7s linear infinite}
+  @keyframes hudscan{to{top:110vh}}
+  .hud-spin{animation:hudspin 14s linear infinite;transform-box:fill-box;transform-origin:center}
+  .hud-spin.rev{animation-duration:22s;animation-direction:reverse}
+  @keyframes hudspin{to{transform:rotate(360deg)}}
+  .hud-blink{animation:hudblink 1.6s steps(2,start) infinite}
+  @keyframes hudblink{50%{opacity:.25}}
+  .hud-glow{animation:hudglow 3.2s ease-in-out infinite}
+  @keyframes hudglow{50%{filter:drop-shadow(0 0 18px rgba(255,200,87,.75))}}
+  .hud-van{animation:hudflicker 5s infinite}
+  @keyframes hudflicker{0%,92%,100%{opacity:.85}93%{opacity:.4}95%{opacity:.9}97%{opacity:.55}}
+  .hud-ticker-in{animation:hudtick 28s linear infinite}
+  @keyframes hudtick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+}
+.hud>*{position:relative;z-index:4}
+/* header */
+.hud-top{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:clamp(12px,2vw,40px);padding-bottom:clamp(8px,1.4vh,18px);border-bottom:1px solid var(--c-dim);box-shadow:0 1px 0 rgba(63,224,255,.12),0 10px 30px -18px var(--c)}
+.hud-logo{width:clamp(150px,17vw,340px);height:auto;display:block;filter:drop-shadow(0 0 12px rgba(53,156,231,.55))}
+.hud-titlebox{text-align:center}
+.hud-kicker{font-family:var(--hud-mono);font-size:clamp(10px,1.1vh,15px);letter-spacing:.35em;color:var(--c);opacity:.85;text-transform:uppercase}
+.hud-title{margin:.15em 0 0;font-weight:700;text-transform:uppercase;letter-spacing:.28em;font-size:clamp(22px,4.2vh,58px);line-height:1;color:#fff;text-shadow:0 0 18px rgba(63,224,255,.6),0 0 2px #fff}
+.hud-sub{font-family:var(--hud-mono);color:var(--muted);font-size:clamp(10px,1.2vh,16px);letter-spacing:.22em;text-transform:uppercase;margin:.5em 0 0}
+.hud-clockbox{text-align:right;font-family:var(--hud-mono)}
+.hud-clock{font-size:clamp(28px,5.4vh,76px);line-height:1;color:#fff;text-shadow:0 0 16px rgba(63,224,255,.7);font-variant-numeric:tabular-nums;letter-spacing:.04em}
+.hud-date{display:block;color:var(--muted);font-size:clamp(10px,1.25vh,16px);letter-spacing:.24em;text-transform:uppercase;margin-top:.4em}
+.hud-sync{display:flex;justify-content:flex-end;align-items:center;gap:.6em;color:var(--c);font-size:clamp(10px,1.2vh,15px);letter-spacing:.18em;text-transform:uppercase;margin-top:.5em}
+.hud-dot{width:.7em;height:.7em;border-radius:50%;background:#2dff9a;box-shadow:0 0 10px #2dff9a}
+/* main */
+.hud-main{flex:1;display:grid;grid-template-columns:1.55fr 1fr;gap:clamp(12px,1.6vw,32px);min-height:0}
+@media (max-width:900px){.hud-main{grid-template-columns:1fr}.hud-top{grid-template-columns:1fr;text-align:center}.hud-clockbox,.hud-sync{text-align:center;justify-content:center}.hud-logo{margin:0 auto}}
+.hud-panel{position:relative;background:linear-gradient(180deg,rgba(63,224,255,.06),rgba(63,224,255,.015));border:1px solid var(--c-dim);box-shadow:inset 0 0 30px rgba(63,224,255,.06),0 0 24px -10px rgba(63,224,255,.4);clip-path:polygon(18px 0,100% 0,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%,0 18px);padding:clamp(10px,1.6vh,24px) clamp(12px,1.2vw,26px)}
+.hud-panel::before,.hud-panel::after{content:"";position:absolute;width:28px;height:28px;border:2px solid var(--c);pointer-events:none}
+.hud-panel::before{right:6px;top:6px;border-left:0;border-bottom:0}
+.hud-panel::after{left:6px;bottom:6px;border-right:0;border-top:0}
+.hud-h{display:flex;align-items:baseline;justify-content:space-between;gap:1em;margin:0 0 clamp(6px,1vh,14px);font-weight:700;text-transform:uppercase;letter-spacing:.24em;font-size:clamp(14px,2vh,28px);color:#fff;text-shadow:0 0 10px rgba(63,224,255,.5)}
+.hud-h small{font-family:var(--hud-mono);font-weight:400;letter-spacing:.18em;font-size:.5em;color:var(--muted)}
+/* podium */
+.hud-podium{display:grid;grid-template-columns:1fr 1.25fr 1fr;align-items:end;gap:clamp(10px,1.2vw,24px);min-height:clamp(260px,52vh,720px)}
+@media (max-width:700px){.hud-podium{grid-template-columns:1fr}}
+.hud-card{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:clamp(4px,.8vh,12px);padding:clamp(12px,2vh,28px) clamp(8px,1vw,18px);border:1px solid var(--c-dim);background:linear-gradient(180deg,rgba(63,224,255,.09),rgba(2,6,12,.6));clip-path:polygon(14px 0,calc(100% - 14px) 0,100% 14px,100% 100%,0 100%,0 14px)}
+.hud-card.r1{--rc:var(--gold);border-color:rgba(255,200,87,.7);background:linear-gradient(180deg,rgba(255,200,87,.14),rgba(2,6,12,.6));min-height:100%;box-shadow:inset 0 0 40px rgba(255,200,87,.12)}
+.hud-card.r2,.hud-card.r3{--rc:var(--c);min-height:82%}
+.hud-card.r3{min-height:74%}
+.hud-rank{font-family:var(--hud-mono);font-size:clamp(11px,1.5vh,20px);letter-spacing:.3em;color:var(--rc)}
+.hud-gauge{width:clamp(110px,22vh,300px);height:auto;overflow:visible}
+.r1 .hud-gauge{width:clamp(140px,28vh,380px)}
+.hud-gauge text{font-family:var(--hud-font);fill:#fff}
+.hud-name{font-weight:700;text-transform:uppercase;letter-spacing:.08em;line-height:1;font-size:clamp(20px,3.6vh,52px);color:#fff;text-shadow:0 0 14px rgba(63,224,255,.55);overflow-wrap:anywhere}
+.r1 .hud-name{font-size:clamp(24px,4.6vh,66px);text-shadow:0 0 16px rgba(255,200,87,.6)}
+.hud-stats{display:flex;gap:clamp(10px,1.4vw,28px);justify-content:center;font-family:var(--hud-mono);text-transform:uppercase;letter-spacing:.14em;font-size:clamp(10px,1.3vh,17px);color:var(--muted)}
+.hud-stats b{display:block;font-family:var(--hud-font);font-size:2em;letter-spacing:.02em;color:#fff;font-weight:700;line-height:1.05}
+.hud-crown{position:absolute;top:clamp(8px,1.2vh,16px);right:clamp(10px,1vw,18px);font-family:var(--hud-mono);font-size:clamp(9px,1.1vh,14px);letter-spacing:.2em;color:var(--gold);border:1px solid rgba(255,200,87,.6);padding:.2em .5em}
+.hud-fail{color:#ff6b6b;font-family:var(--hud-mono);letter-spacing:.1em}
+/* tables */
+.hud-side{display:flex;flex-direction:column;gap:clamp(12px,1.6vh,24px);min-height:0}
+.hud-wrap{overflow:hidden}
+.hud-table{width:100%;border-collapse:separate;border-spacing:0 clamp(3px,.5vh,7px);font-variant-numeric:tabular-nums}
+.hud-table th{font-family:var(--hud-mono);font-weight:400;text-align:left;color:var(--muted);font-size:clamp(9px,1.1vh,14px);letter-spacing:.2em;text-transform:uppercase;padding:0 .7em .3em}
+.hud-table td{padding:clamp(4px,.8vh,11px) .7em;font-size:clamp(14px,2.1vh,30px);background:rgba(63,224,255,.05);border-top:1px solid rgba(63,224,255,.14);border-bottom:1px solid rgba(63,224,255,.14);color:#eafcff}
+.hud-table td:first-child{border-left:2px solid var(--c);font-family:var(--hud-mono);color:var(--c);width:2.4em}
+.hud-table tr.top1 td{background:rgba(255,200,87,.09);border-color:rgba(255,200,87,.3)}
+.hud-table tr.top1 td:first-child{border-left-color:var(--gold);color:var(--gold)}
+.hud-table .num{text-align:right}
+.hud-table th.num{text-align:right}
+.hud-table td.nm{font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.hud-bar{display:block;height:3px;margin-top:4px;background:linear-gradient(90deg,var(--c),rgba(63,224,255,.1));box-shadow:0 0 8px var(--c)}
+/* footer */
+.hud-foot{display:flex;align-items:center;gap:clamp(12px,1.4vw,28px);border-top:1px solid var(--c-dim);padding-top:clamp(6px,1vh,14px);min-height:clamp(50px,9vh,130px)}
+.hud-van{height:clamp(50px,9vh,130px);width:auto;flex:none;filter:drop-shadow(0 0 10px rgba(63,224,255,.6)) saturate(1.2);opacity:.85}
+.hud-ticker{flex:1;overflow:hidden;white-space:nowrap;font-family:var(--hud-mono);text-transform:uppercase;letter-spacing:.18em;font-size:clamp(12px,1.8vh,24px);color:var(--c);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.hud-ticker-in{display:inline-block}
+.hud-ticker-in>span{padding-right:4em}
+.hud-ticker b{color:#fff;font-weight:400;text-shadow:0 0 10px rgba(63,224,255,.8)}
+.hud-tick{display:inline-block;width:0;height:0;overflow:hidden}
+
+.hud-asof{font-family:var(--hud-mono);color:var(--muted);font-size:clamp(9px,1vh,13px);letter-spacing:.16em;text-transform:uppercase;text-align:right;margin-top:.3em}
+
+@media (min-width:901px){.hud{height:100vh;min-height:0}.hud-main{min-height:0}.hud-side,.hud-panel{min-height:0}.hud-side .hud-panel{overflow:hidden}.hud-podium{min-height:0;height:calc(100% - 3vh)}}
+.hud-rank{text-transform:uppercase}
+.hud-side .hud-table td{font-size:clamp(15px,2.6vh,36px);padding-top:clamp(6px,1.3vh,18px);padding-bottom:clamp(6px,1.3vh,18px)}
+.hud-table.fame td:first-child{width:auto;font-family:var(--hud-font);color:#eafcff;border-left-color:rgba(63,224,255,.5)}
+.hud-table.fame td{font-size:clamp(13px,1.8vh,26px);padding-top:clamp(3px,.6vh,9px);padding-bottom:clamp(3px,.6vh,9px)}
+@media (min-width:901px){.hud-side .hud-panel{flex:1;display:flex;flex-direction:column}.hud-side .hud-wrap{flex:1}.hud-side .hud-table{height:100%}}
+.hud-stale .hud-dot{background:#ffb02e;box-shadow:0 0 10px #ffb02e}
+</style>
+<style>
+.hud-main{grid-template-columns:1.5fr 1fr}
+.hud-podium{grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch}
+.hud-card{justify-content:flex-start}
+.hud-card.r2,.hud-card.r3{min-height:0}
+.hud-goals{width:100%;display:flex;flex-direction:column;gap:clamp(5px,1vh,12px);margin-top:clamp(4px,.8vh,10px);text-align:left}
+.hud-goal{font-family:var(--hud-mono);font-size:clamp(10px,1.35vh,18px);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.hud-goal .gl{display:flex;justify-content:space-between;gap:.6em}
+.hud-goal .gv{color:#fff;font-family:var(--hud-font);font-weight:700;font-size:1.45em;letter-spacing:.03em}
+.hud-goal .gv.hit{color:#2dff9a;text-shadow:0 0 10px rgba(45,255,154,.6)}
+.hud-goal .gt{color:var(--muted)}
+.hud-track{position:relative;height:clamp(6px,.9vh,12px);background:rgba(63,224,255,.1);border:1px solid rgba(63,224,255,.25);margin-top:3px}
+.hud-fill{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,var(--c2),var(--c));box-shadow:0 0 10px var(--c)}
+.hud-fill.hit{background:linear-gradient(90deg,#18c97a,#2dff9a);box-shadow:0 0 10px #2dff9a}
+.hud-mark{position:absolute;top:-4px;bottom:-4px;width:2px;background:#fff;box-shadow:0 0 6px #fff}
+.hud-tint{display:grid;grid-template-columns:auto 1fr;gap:clamp(10px,1.2vw,24px);align-items:center}
+.hud-tint .hud-gauge{width:clamp(100px,17vh,220px)}
+.hud-tint .hud-name{font-size:clamp(20px,3.4vh,46px);text-align:left}
+.hud-tag{display:inline-block;font-family:var(--hud-mono);font-size:clamp(9px,1.1vh,14px);letter-spacing:.2em;color:var(--gold);border:1px solid rgba(255,200,87,.6);padding:.15em .5em;margin-bottom:.5em;text-transform:uppercase}
+.hud-table td.na{color:var(--muted);font-family:var(--hud-mono);font-size:.7em;letter-spacing:.14em}
+.hud-side .hud-panel.tintp{flex:none}
+.hud-goalnote{font-family:var(--hud-mono);color:var(--muted);font-size:clamp(9px,1.1vh,14px);letter-spacing:.14em;text-transform:uppercase;margin-top:auto;padding-top:clamp(6px,1vh,12px)}
+.hud-main.race{grid-template-columns:1fr}
+.hud-race{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,1.2vw,26px);flex:1;min-height:0}
+@media (max-width:900px){.hud-race{grid-template-columns:1fr}}
+.hud-race .hud-card{min-height:0;justify-content:flex-start;gap:clamp(3px,.6vh,10px);padding:clamp(8px,1.3vh,20px) clamp(12px,1.2vw,24px);overflow:hidden}
+.hud-race .hud-card.r2,.hud-race .hud-card.r3{min-height:0}
+.hud-race .hud-card{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.3fr);align-items:center;column-gap:clamp(10px,1vw,22px);text-align:left}
+.hud-race .hud-left{display:flex;flex-direction:column;align-items:center;text-align:center;gap:clamp(3px,.6vh,9px)}
+.hud-race .hud-gauge,.hud-race .r1 .hud-gauge{width:clamp(110px,19vh,260px)}
+.hud-race .hud-goals{margin-top:clamp(18px,2.6vh,36px)}
+.hud-race .hud-name,.hud-race .r1 .hud-name{font-size:clamp(18px,3vh,44px);text-align:center}
+.hud-race .hud-card.win{border-color:rgba(45,255,154,.8);box-shadow:inset 0 0 40px rgba(45,255,154,.14)}
+.hud-role{font-family:var(--hud-mono);font-size:clamp(9px,1.15vh,15px);letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+.hud-badge{display:inline-block;font-family:var(--hud-mono);font-size:clamp(11px,1.5vh,20px);letter-spacing:.16em;text-transform:uppercase;padding:.25em .8em;border:1px solid rgba(255,107,107,.6);color:#ff8b8b}
+.hud-badge.ok{border-color:#2dff9a;color:#2dff9a;text-shadow:0 0 8px rgba(45,255,154,.6)}
+.hud-badge.close{border-color:rgba(255,200,87,.7);color:var(--gold)}
+.hud-goals{gap:clamp(4px,.8vh,12px);margin-top:clamp(2px,.4vh,6px)}
+.hud-goal .pts{color:var(--c);font-family:var(--hud-mono);font-size:.85em}
+.hud-goal .gd{color:var(--muted);font-size:.85em;margin-top:2px}
+.hud-board{margin-top:clamp(8px,1.4vh,18px)}
+.hud-board .hud-h{font-size:clamp(12px,1.8vh,26px);margin-bottom:.2em}
+.hud-table.bt td{font-size:clamp(14px,2.1vh,30px);padding-top:clamp(3px,.7vh,10px);padding-bottom:clamp(3px,.7vh,10px)}
+.hud-table.bt td.ok{color:#2dff9a}
+.hud-table.bt td.no{color:var(--muted)}
+.hud-note{font-family:var(--hud-mono);color:var(--muted);font-size:clamp(9px,1.1vh,14px);letter-spacing:.14em;text-transform:uppercase;margin-top:auto;padding-top:clamp(6px,1vh,12px)}
+.hud-note b{color:var(--gold);font-weight:400}
+</style>
+</head>
+<body>
+<div class="hud" id="hud">
+  <div class="hud-top">
+    <img class="hud-logo" src="logo.png" alt="Surfside Mobile Detailing">
+    <div class="hud-titlebox">
+      <div class="hud-kicker">// Surfside Performance Grid //</div>
+      <h1 class="hud-title">Weekly Bonus Race</h1>
+      <p class="hud-sub" id="sub">Hit 90% for the week · unlock $50</p>
+    </div>
+    <div class="hud-clockbox">
+      <span class="hud-clock" id="clock">—</span>
+      <span class="hud-date" id="today">—</span>
+      <div class="hud-sync"><span class="hud-dot hud-blink"></span><span id="sync">Synced —</span></div>
+    </div>
+  </div>
+  <div class="hud-main race">
+    <section class="hud-panel" style="display:flex;flex-direction:column">
+      <h2 class="hud-h">The race <small id="weeklabel">—</small></h2>
+      <div class="hud-race" id="race"></div>
+      <div class="hud-board">
+        <h2 class="hud-h">Weekly bonus tracker <small id="bonusrule">—</small></h2>
+        <table class="hud-table fame bt"><thead><tr><th>Technician</th><th class="num">On time</th><th class="num">Ratings &amp; reviews</th><th class="num">Efficiency</th><th class="num">Week score</th><th class="num">Bonus</th><th class="num" id="otherwk">Last week</th></tr></thead><tbody id="bonus"></tbody></table>
+      </div>
+      <div class="hud-note" id="note"></div>
+    </section>
+  </div>
+  <div class="hud-foot">
+    <img class="hud-van" src="van.png" alt="Surfside Mobile Detailing van">
+    <div class="hud-ticker"><div class="hud-ticker-in" id="ticker"></div></div>
+  </div>
+</div>
+<!-- LB-DATA-START -->
+<script id="lb-data" type="application/json">{"asOf":"2026-12-07T22:56:00Z","reviews30":[{"id":"6a1ad5fe2b41148c57db7265","name":"Tyger Gibson","rating":5,"reviews":10},{"id":"68ec459e49803d8f26b6d27f","name":"Nick Bueno","rating":5,"reviews":9},{"id":"6aaac76794bb784040a0d935","name":"Jon Cunha","rating":5,"reviews":7},{"id":"65063ffae08ad9e2b04a83f9","name":"Baxter Jennings","rating":5,"reviews":4}],"onTime30":[{"id":"65063ffae08ad9e2b04a83f9","name":"Baxter Jennings","pct":37.5},{"id":"68ec459e49803d8f26b6d27f","name":"Nick Bueno","pct":21.43},{"id":"6aaac76794bb784040a0d935","name":"Jon Cunha","pct":20},{"id":"6822149d9f47deb8f6a56490","name":"Team 1 Surfside","pct":0},{"id":"6a1ad5fe2b41148c57db7265","name":"Tyger Gibson","pct":0}],"addon30":[{"id":"6822149d9f47deb8f6a56490","name":"Team 1 Surfside","pct":50},{"id":"68ec459e49803d8f26b6d27f","name":"Nick Bueno","pct":25.81},{"id":"65063ffae08ad9e2b04a83f9","name":"Baxter Jennings","pct":18.75},{"id":"6aaac76794bb784040a0d935","name":"Jon Cunha","pct":17.95},{"id":"6a1ad5fe2b41148c57db7265","name":"Tyger Gibson","pct":0}]}</script>
+<!-- LB-DATA-END -->
+<!-- SC-DATA-START -->
+<script id="sc-data" type="application/json">{"asOf":"2026-12-07T23:12:00Z","weeks":[{"label":"This week","start":"2026-12-07","final":false,"techs":{"6a1ad5fe2b41148c57db7265":{"jobs":2,"arrivals":2,"onTime":2,"bookMin":330,"actualMin":166,"effJobs":2,"reviews":0,"rating":null},"68ec459e49803d8f26b6d27f":{"jobs":0,"arrivals":0,"onTime":0,"bookMin":0,"actualMin":0,"effJobs":0,"reviews":0,"rating":null},"6aaac76794bb784040a0d935":{"jobs":0,"arrivals":0,"onTime":0,"bookMin":0,"actualMin":0,"effJobs":0,"reviews":0,"rating":null}}},{"label":"Last week","start":"2026-11-30","final":true,"techs":{"6a1ad5fe2b41148c57db7265":{"jobs":9,"arrivals":8,"onTime":2,"bookMin":450,"actualMin":259,"effJobs":4,"reviews":3,"rating":5},"68ec459e49803d8f26b6d27f":{"jobs":9,"arrivals":8,"onTime":3,"bookMin":1620,"actualMin":1382,"effJobs":9,"reviews":2,"rating":5},"6aaac76794bb784040a0d935":{"jobs":10,"arrivals":6,"onTime":3,"bookMin":1215,"actualMin":1519,"effJobs":7,"reviews":0,"rating":null}}}]}</script>
+<!-- SC-DATA-END -->
+<script>
+{
+  // ===== Scorecard rules: change these to adjust the race =====
+  const WEIGHTS = {onTime: 0.25, reviews: 0.45, efficiency: 0.30};
+  const BONUS_LINE = 90;                 // percent needed for the week
+  const BONUS_BASIS = 'score';           // 'score' = full week score, 'efficiency' = efficiency only
+  const BONUS_AMOUNT = 50;               // dollars per week, paid every two weeks
+  const REVIEW_GOAL_WEEK = 3;            // five-star reviews per week for full review credit
+  const TECHS = [
+    {id: '6a1ad5fe2b41148c57db7265', name: 'Tyger Gibson', role: 'Window tint · shop'},
+    {id: '68ec459e49803d8f26b6d27f', name: 'Nick Bueno', role: 'Mobile detailing'},
+    {id: '6aaac76794bb784040a0d935', name: 'Jon Cunha', role: 'Mobile detailing'}
+  ];
+
+  const D = JSON.parse(document.getElementById('lb-data').textContent);
+  let S = {weeks: []}; try { S = JSON.parse(document.getElementById('sc-data').textContent); } catch (e) {}
+  const tz = 'America/New_York';
+  const clockFmt = new Intl.DateTimeFormat('en-US', {hour: 'numeric', minute: '2-digit', timeZone: tz});
+  const dateFmt = new Intl.DateTimeFormat('en-US', {weekday: 'long', month: 'long', day: 'numeric', timeZone: tz});
+  const shortFmt = new Intl.DateTimeFormat('en-US', {month: 'short', day: 'numeric', timeZone: 'UTC'});
+  const f1 = (v) => (v == null ? '—' : Number(v).toFixed(1));
+  const fp = (v) => (v == null ? '—' : Math.round(v) + '%');
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const NS = 'http://www.w3.org/2000/svg';
+  const sv = (tag, attrs) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; };
+  const r30 = new Map((D.reviews30 || []).map((o) => [o.id, o]));
+
+  const weeks = S.weeks || [];
+  const gradedCount = (w) => TECHS.filter((t) => { const x = ((w || {}).techs || {})[t.id]; return x && (x.arrivals > 0 || x.effJobs > 0 || x.reviews > 0); }).length;
+  // show this week once at least two techs have finished, timed jobs; otherwise last week's final
+  const showThis = gradedCount(weeks[0]) >= 2 || !weeks[1];
+  const W = (showThis ? weeks[0] : weeks[1]) || {techs: {}};
+  const OTHER = showThis ? weeks[1] : weeks[0];
+  const weekRange = (w) => { if (!w || !w.start) return ''; const a = new Date(w.start + 'T00:00:00Z'); const b = new Date(a.getTime() + 6 * 864e5); return shortFmt.format(a) + '–' + shortFmt.format(b); };
+
+  function calc(t, w) {
+    const x = ((w || {}).techs || {})[t.id] || {};
+    const onTime = x.arrivals ? x.onTime / x.arrivals * 100 : null;
+    const rating = x.reviews ? x.rating : ((r30.get(t.id) || {}).rating ?? null);
+    const reviewsPct = ((rating == null ? 0 : Math.min(1, rating / 5)) * 0.5 + Math.min(1, (x.reviews || 0) / REVIEW_GOAL_WEEK) * 0.5) * 100;
+    const effRaw = x.actualMin ? x.bookMin / x.actualMin * 100 : null;
+    const eff = effRaw == null ? null : Math.min(100, effRaw);
+    const score = (onTime || 0) * WEIGHTS.onTime + reviewsPct * WEIGHTS.reviews + (eff || 0) * WEIGHTS.efficiency;
+    const basis = BONUS_BASIS === 'efficiency' ? (eff || 0) : score;
+    return Object.assign({}, t, {x, onTime, rating, reviewsPct, effRaw, eff, score, basis, bonus: basis >= BONUS_LINE});
+  }
+
+  function ring(val, gold, win, big, small, label) {
+    const col = win ? '#2dff9a' : (gold ? '#ffc857' : '#3fe0ff');
+    const s = sv('svg', {class: 'hud-gauge', viewBox: '0 0 200 200', role: 'img', 'aria-label': label});
+    const R = 78, C = 2 * Math.PI * R, f = Math.max(0, Math.min(1, val / 100));
+    s.append(sv('circle', {class: 'hud-spin', cx: 100, cy: 100, r: 96, fill: 'none', stroke: col, 'stroke-width': 1.5, 'stroke-dasharray': '2 6', opacity: .7}));
+    s.append(sv('circle', {class: 'hud-spin rev', cx: 100, cy: 100, r: 89, fill: 'none', stroke: col, 'stroke-width': 3, 'stroke-dasharray': '40 18 8 18', opacity: .45}));
+    s.append(sv('circle', {cx: 100, cy: 100, r: R, fill: 'rgba(2,6,12,.55)', stroke: 'rgba(63,224,255,.15)', 'stroke-width': 10}));
+    const arc = sv('circle', {cx: 100, cy: 100, r: R, fill: 'none', stroke: col, 'stroke-width': 10, 'stroke-dasharray': (C * f) + ' ' + C, transform: 'rotate(-90 100 100)'});
+    arc.style.filter = 'drop-shadow(0 0 6px ' + col + ')'; s.append(arc);
+    for (let k = 0; k < 60; k++) {
+      const a = k / 60 * 2 * Math.PI, r1 = 64, r2 = k % 5 === 0 ? 58 : 61;
+      s.append(sv('line', {x1: 100 + r1 * Math.sin(a), y1: 100 - r1 * Math.cos(a), x2: 100 + r2 * Math.sin(a), y2: 100 - r2 * Math.cos(a), stroke: 'rgba(63,224,255,.35)', 'stroke-width': 1}));
+    }
+    // bonus line notch at 90%
+    const ba = BONUS_LINE / 100 * 2 * Math.PI;
+    s.append(sv('line', {x1: 100 + 68 * Math.sin(ba), y1: 100 - 68 * Math.cos(ba), x2: 100 + 92 * Math.sin(ba), y2: 100 - 92 * Math.cos(ba), stroke: '#fff', 'stroke-width': 3}));
+    const t = sv('text', {x: 100, y: 112, 'text-anchor': 'middle', 'font-size': 46, 'font-weight': 700}); t.textContent = big; s.append(t);
+    const t2 = sv('text', {x: 100, y: 140, 'text-anchor': 'middle', 'font-size': 13, 'letter-spacing': 3, fill: col}); t2.textContent = small; s.append(t2);
+    return s;
+  }
+  function metric(label, weight, pct, detail) {
+    const g = el('div', 'hud-goal');
+    const l = el('div', 'gl'); const full = pct != null && pct >= 100;
+    l.append(el('span', '', label + ' · ' + Math.round(weight * 100) + '%'));
+    const vv = el('span'); vv.append(el('span', 'gv' + (full ? ' hit' : ''), fp(pct)), el('span', 'pts', '  ' + f1((pct || 0) * weight) + ' pts')); l.append(vv);
+    const tr = el('div', 'hud-track'); const fill = el('div', 'hud-fill' + (full ? ' hit' : ''));
+    fill.style.width = Math.min(100, pct || 0) + '%'; tr.append(fill);
+    g.append(l, tr, el('div', 'gd', detail)); return g;
+  }
+
+  const rows = TECHS.map((t) => calc(t, W)).sort((a, b) => b.basis - a.basis || b.score - a.score);
+  const basisName = BONUS_BASIS === 'efficiency' ? 'EFFICIENCY' : 'WEEK SCORE';
+  document.getElementById('weeklabel').textContent = (showThis ? 'This week live · ' : 'Last week final · ') + weekRange(W);
+  document.getElementById('sub').textContent = 'Hold ' + BONUS_LINE + '% ' + (BONUS_BASIS === 'efficiency' ? 'efficiency' : 'week score') + ' · unlock $' + BONUS_AMOUNT + ' a week';
+  const race = document.getElementById('race');
+  rows.forEach((p, i) => {
+    const c = el('div', 'hud-card r' + (i + 1) + (i === 0 ? ' hud-glow' : '') + (p.bonus ? ' win' : ''));
+    if (i === 0) c.append(el('div', 'hud-crown', 'Leader'));
+    const left = el('div', 'hud-left'); c.append(left);
+    left.append(el('div', 'hud-rank', 'Rank 0' + (i + 1)));
+    left.append(ring(p.basis, i === 0, p.bonus, Math.round(p.basis) + '%', basisName, p.name + ' ' + Math.round(p.basis) + ' percent'));
+    left.append(el('div', 'hud-name', p.name), el('div', 'hud-role', p.role));
+    const gap = BONUS_LINE - p.basis;
+    left.append(el('div', 'hud-badge' + (p.bonus ? ' ok' : (gap <= 10 ? ' close' : '')), p.bonus ? '$' + BONUS_AMOUNT + ' unlocked' : f1(gap) + ' pts to $' + BONUS_AMOUNT));
+    const gs = el('div', 'hud-goals'); const x = p.x;
+    gs.append(metric('On time', WEIGHTS.onTime, p.onTime, x.arrivals ? x.onTime + ' of ' + x.arrivals + ' jobs started on time' : 'No start times logged'));
+    gs.append(metric('Reviews', WEIGHTS.reviews, p.reviewsPct, f1(p.rating) + ' / 5.0 stars · ' + (x.reviews || 0) + ' of ' + REVIEW_GOAL_WEEK + ' five-star reviews'));
+    gs.append(metric('Efficiency', WEIGHTS.efficiency, p.eff, x.effJobs ? x.effJobs + (x.effJobs === 1 ? ' job in ' : ' jobs in ') + (x.actualMin / 60).toFixed(1) + ' hrs · standard ' + (x.bookMin / 60).toFixed(1) + ' hrs' + (p.effRaw > 100 ? ' (capped)' : '') : 'No timed jobs yet'));
+    c.append(gs); race.append(c);
+  });
+
+  document.getElementById('bonusrule').textContent = BONUS_LINE + '%+ for the week = $' + BONUS_AMOUNT + ' · paid every two weeks';
+  document.getElementById('otherwk').textContent = showThis ? 'Last week' : 'This week so far';
+  const bt = document.getElementById('bonus');
+  rows.forEach((p) => {
+    const tr = bt.insertRow();
+    tr.insertCell().textContent = p.name;
+    [fp(p.onTime), fp(p.reviewsPct), fp(p.eff), f1(p.score) + '%'].forEach((v) => { const td = tr.insertCell(); td.className = 'num'; td.textContent = v; });
+    const b = tr.insertCell(); b.className = 'num ' + (p.bonus ? 'ok' : 'no'); b.textContent = p.bonus ? '$' + BONUS_AMOUNT + ' earned' : 'Not yet';
+    const o = calc(p, OTHER); const ox = o.x; const td = tr.insertCell(); td.className = 'num no'; td.textContent = OTHER && (ox.arrivals || ox.effJobs || ox.reviews) ? Math.round(o.basis) + '%' + (o.bonus ? ' ✓' : '') : '—';
+  });
+  document.getElementById('note').textContent = 'Week score = on time × 25% + ratings & reviews × 45% + efficiency × 30%. Efficiency = standard hours for the jobs you finished ÷ hours you actually took, capped at 100%. Faster on more cars = higher. Ratings & reviews = half star rating out of 5.0, half five-star reviews out of ' + REVIEW_GOAL_WEEK + '. On time = started within 15 min of the scheduled time.';
+
+  const L = rows[0]; const tk = document.getElementById('ticker');
+  const msg = '▲ ' + (showThis ? 'Leading this week' : 'Last week leader') + ' // ' + L.name + ' · ' + Math.round(L.basis) + '% // ' + rows.map((p) => p.name.split(' ')[0] + ' ' + (p.bonus ? 'has the $' + BONUS_AMOUNT : f1(BONUS_LINE - p.basis) + ' pts away')).join(' · ') + ' // Hold ' + BONUS_LINE + '% for the week to unlock $' + BONUS_AMOUNT + ' // Bonuses paid every two weeks';
+  tk.append(el('span', '', msg)); const dup = el('span', '', msg); dup.setAttribute('aria-hidden', 'true'); tk.append(dup);
+
+  const asOf = S.asOf || D.asOf; const asOfD = asOf ? new Date(asOf) : null;
+  const tick = () => {
+    const now = new Date();
+    document.getElementById('clock').textContent = clockFmt.format(now);
+    document.getElementById('today').textContent = dateFmt.format(now);
+    if (asOfD) { document.getElementById('sync').textContent = 'Synced ' + clockFmt.format(asOfD); document.getElementById('hud').classList.toggle('hud-stale', now - asOfD > 3 * 3600 * 1000); }
+  };
+  tick(); setInterval(tick, 15000);
+  // backup reload every 15 minutes in case the TV browser ignores the meta refresh
+  setTimeout(() => location.reload(), 15 * 60 * 1000 + 5000);
+}
+</script>
+</body>
+</html>
